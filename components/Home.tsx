@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AICapabilityStatus,
   Exam,
@@ -8,6 +8,7 @@ import type {
   ExamMode,
   Question,
 } from '../lib/models/exam';
+import { dueFlashcards } from '../lib/exam/flashcards';
 import {
   deleteAttempt,
   loadActiveExam,
@@ -17,6 +18,7 @@ import {
 } from '../lib/storage/history';
 import { ExamResultView } from './ExamResultView';
 import { FlashcardsView } from './FlashcardsView';
+import { LandingHero } from './LandingHero';
 import { PracticeSession } from './PracticeSession';
 import { ProcessingReport } from './ProcessingReport';
 import { QuestionReview } from './QuestionReview';
@@ -24,8 +26,8 @@ import { UploadZone } from './UploadZone';
 import { AnalyticsView } from './AnalyticsView';
 import { SettingsModal } from './SettingsModal';
 import { CommandPalette } from './CommandPalette';
+import { BrandLogo } from './ui/BrandLogo';
 import {
-  IconDocument,
   IconLayers,
   IconBookOpen,
   IconShuffle,
@@ -37,8 +39,11 @@ import {
   IconSparkles,
   IconCheckCircle,
   IconArrowRight,
-  IconPlus,
   IconTrash,
+  IconUser,
+  IconX,
+  IconAlertTriangle,
+  IconUpload,
 } from './ui/icons';
 import { useToast } from './ui/Toast';
 
@@ -77,11 +82,20 @@ export type ViewTab =
   | 'flashcards'
   | 'analytics';
 
+const URL_VIEWS = new Set<ViewTab>([
+  'dashboard',
+  'upload',
+  'review',
+  'flashcards',
+  'analytics',
+]);
+
 export function Home() {
   const [name, setName] = useState('');
-  const [part, setPart] = useState('Hello');
+  const [part, setPart] = useState('Welcome back');
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
   const [flashcardCount, setFlashcardCount] = useState(0);
+  const [dueCardCount, setDueCardCount] = useState(0);
   const [view, setView] = useState<ViewTab>('dashboard');
   const [activeExam, setActiveExam] = useState<Exam | null>(null);
   const [sessionMode, setSessionMode] = useState<ExamMode>('exam');
@@ -89,18 +103,40 @@ export function Home() {
   const [sessionTitle, setSessionTitle] = useState('');
   const [currentAttempt, setCurrentAttempt] = useState<ExamAttempt | null>(null);
   const [aiStatus, setAiStatus] = useState<AICapabilityStatus | null>(null);
+  const [shortcutLabel, setShortcutLabel] = useState('Ctrl+K');
 
   // Modals & Panels
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'general' | 'ai' | 'data'>('general');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   const { success, info } = useToast();
 
+  const navigateTo = useCallback((nextView: ViewTab) => {
+    setView(nextView);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      if (URL_VIEWS.has(nextView)) {
+        const url = new URL(window.location.href);
+        if (nextView === 'dashboard') {
+          url.searchParams.delete('view');
+        } else {
+          url.searchParams.set('view', nextView);
+        }
+        window.history.pushState({ view: nextView }, '', url.toString());
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const h = new Date().getHours();
     setPart(h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
+
+    if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform)) {
+      setShortcutLabel('⌘K');
+    }
 
     const savedName = readName();
     setName(savedName);
@@ -110,12 +146,35 @@ export function Home() {
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     setAttempts(loadAttempts());
-    setFlashcardCount(loadFlashcards().length);
+    const storedCards = loadFlashcards();
+    setFlashcardCount(storedCards.length);
+    setDueCardCount(dueFlashcards(storedCards).length);
 
     const savedExam = loadActiveExam();
     if (savedExam) {
       setActiveExam(savedExam);
     }
+
+    if (typeof window !== 'undefined') {
+      const paramView = new URLSearchParams(window.location.search).get('view') as ViewTab | null;
+      if (paramView && URL_VIEWS.has(paramView)) {
+        if (paramView === 'review' && !savedExam?.questions?.length) {
+          setView('dashboard');
+        } else {
+          setView(paramView);
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    function handlePopState() {
+      const paramView = new URLSearchParams(window.location.search).get('view') as ViewTab | null;
+      setView(paramView && URL_VIEWS.has(paramView) ? paramView : 'dashboard');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // Fetch AI & Engine status
@@ -134,17 +193,19 @@ export function Home() {
     };
   }, []);
 
-  // Global keyboard shortcuts (Ctrl+K for Command Palette)
+  // Global keyboard shortcuts (Ctrl+K / Cmd+K & Escape for History modal)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsCommandPaletteOpen((prev) => !prev);
+      } else if (e.key === 'Escape' && isHistoryOpen) {
+        setIsHistoryOpen(false);
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isHistoryOpen]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -168,7 +229,14 @@ export function Home() {
 
   function refreshAttempts() {
     setAttempts(loadAttempts());
-    setFlashcardCount(loadFlashcards().length);
+    const storedCards = loadFlashcards();
+    setFlashcardCount(storedCards.length);
+    setDueCardCount(dueFlashcards(storedCards).length);
+  }
+
+  function openSettings(tab: 'general' | 'ai' | 'data' = 'general') {
+    setSettingsTab(tab);
+    setIsSettingsOpen(true);
   }
 
   function handleExamLoaded(exam: Exam) {
@@ -194,19 +262,19 @@ export function Home() {
     setSessionQuestions(questions);
     setSessionTitle(options.title ?? activeExam?.title ?? 'Practice session');
     setSessionMode(mode);
-    setView('practice');
+    navigateTo('practice');
   }
 
   function handleSessionComplete(attempt: ExamAttempt) {
     setCurrentAttempt(attempt);
     refreshAttempts();
-    setView('results');
+    navigateTo('results');
   }
 
   function viewAttemptDetails(attempt: ExamAttempt) {
     setCurrentAttempt(attempt);
     setIsHistoryOpen(false);
-    setView('results');
+    navigateTo('results');
   }
 
   function handleDeleteAttempt(e: React.MouseEvent, id: string) {
@@ -219,43 +287,53 @@ export function Home() {
   const questionsCount = activeExam?.questions.length ?? 0;
   const hasQuestions = questionsCount > 0;
   const knownAnswerCount = activeExam?.questions.filter((x) => x.hasKnownAnswer).length ?? 0;
+  const needsAttentionCount = useMemo(
+    () =>
+      activeExam?.questions.filter(
+        (x) =>
+          x.answerStatus === 'disputed' ||
+          x.answerStatus === 'ai_proposed' ||
+          x.answerStatus === 'needs_review',
+      ).length ?? 0,
+    [activeExam],
+  );
+
+  // Weakest topic from most recent scored attempt
+  const topWeakTopic = useMemo(() => {
+    for (const a of attempts) {
+      if (a.weakTopics && a.weakTopics.length > 0) {
+        return a.weakTopics[0];
+      }
+    }
+    return null;
+  }, [attempts]);
 
   return (
     <div className="app-container">
-      {/* Sleek Top Navigation Bar */}
+      {/* Top Navigation Bar */}
       <header className="top-nav">
-        {/* Brand */}
-        <div
+        <button
+          type="button"
           className="brand-wrapper"
-          onClick={() => setView('dashboard')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && setView('dashboard')}
-          aria-label="Go to Dashboard"
+          onClick={() => navigateTo('dashboard')}
+          aria-label="ZKR ExamPrep Dashboard"
         >
-          <div className="brand-icon">
-            <IconLayers size={18} />
-          </div>
-          <div className="brand-text">
-            <span>ZKR</span>
-            <span style={{ fontWeight: 400, opacity: 0.85 }}>ExamPrep</span>
-            <span className="brand-tag">Verified</span>
-          </div>
-        </div>
+          <BrandLogo size={30} showWordmark />
+        </button>
 
-        {/* Navigation Tabs */}
+        {/* Primary Navigation */}
         <nav className="nav-links" aria-label="Main Navigation">
           <button
             type="button"
             className={`nav-btn ${view === 'dashboard' ? 'active' : ''}`}
-            onClick={() => setView('dashboard')}
+            onClick={() => navigateTo('dashboard')}
           >
             Dashboard
           </button>
           <button
             type="button"
             className={`nav-btn ${view === 'upload' ? 'active' : ''}`}
-            onClick={() => setView('upload')}
+            onClick={() => navigateTo('upload')}
           >
             Upload
           </button>
@@ -263,14 +341,16 @@ export function Home() {
             type="button"
             className={`nav-btn ${view === 'review' ? 'active' : ''}`}
             disabled={!hasQuestions}
-            onClick={() => setView('review')}
+            title={hasQuestions ? 'Review extracted questions' : 'Upload a document first to unlock Library'}
+            onClick={() => navigateTo('review')}
           >
-            Library {hasQuestions && `(${questionsCount})`}
+            Library {hasQuestions && <span className="nav-count">{questionsCount}</span>}
           </button>
           <button
             type="button"
             className={`nav-btn ${view === 'practice' ? 'active' : ''}`}
             disabled={!hasQuestions}
+            title={hasQuestions ? 'Start practice drill' : 'Upload a document first to unlock Practice'}
             onClick={() => startSession('practice')}
           >
             Practice
@@ -278,36 +358,32 @@ export function Home() {
           <button
             type="button"
             className={`nav-btn ${view === 'flashcards' ? 'active' : ''}`}
-            onClick={() => setView('flashcards')}
+            onClick={() => navigateTo('flashcards')}
           >
-            Flashcards {flashcardCount > 0 && `(${flashcardCount})`}
+            Flashcards {dueCardCount > 0 ? <span className="nav-count">{dueCardCount} due</span> : flashcardCount > 0 ? <span className="nav-count">{flashcardCount}</span> : null}
           </button>
           <button
             type="button"
             className={`nav-btn ${view === 'analytics' ? 'active' : ''}`}
-            onClick={() => setView('analytics')}
+            onClick={() => navigateTo('analytics')}
           >
             Analytics
           </button>
         </nav>
 
-        {/* Quick Toolbar */}
+        {/* Utility Toolbar */}
         <div className="top-actions">
-          {/* Global Search shortcut */}
           <button
             type="button"
             className="btn ghost sm"
             onClick={() => setIsCommandPaletteOpen(true)}
-            title="Search & Jump (Ctrl+K)"
+            aria-label={`Search and commands (${shortcutLabel})`}
+            title={`Search & Commands (${shortcutLabel})`}
           >
             <IconSearch size={15} />
-            <span style={{ display: 'none' }}>Search</span>
-            <kbd style={{ fontSize: '11px', opacity: 0.7, padding: '1px 5px', borderRadius: '4px', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
-              ⌘K
-            </kbd>
+            <kbd className="kbd-hint hide-mobile">{shortcutLabel}</kbd>
           </button>
 
-          {/* History modal */}
           <button
             type="button"
             className="btn ghost sm"
@@ -315,13 +391,13 @@ export function Home() {
               refreshAttempts();
               setIsHistoryOpen(true);
             }}
-            title="View Attempt History"
+            aria-label={`View practice history (${attempts.length})`}
+            title="Practice History"
           >
             <IconHistory size={15} />
-            <span>History ({attempts.length})</span>
+            <span className="hide-mobile">History ({attempts.length})</span>
           </button>
 
-          {/* Theme Switcher */}
           <button
             type="button"
             className="btn ghost sm icon-only"
@@ -332,252 +408,249 @@ export function Home() {
             {theme === 'dark' ? <IconSun size={16} /> : <IconMoon size={16} />}
           </button>
 
-          {/* Settings Modal */}
           <button
             type="button"
             className="btn ghost sm icon-only"
-            onClick={() => setIsSettingsOpen(true)}
+            onClick={() => openSettings('general')}
             aria-label="Platform Settings"
-            title="Settings & Engine Status"
+            title="Platform Settings"
           >
             <IconSettings size={16} />
           </button>
 
-          {/* Student Profile Avatar */}
           <button
             type="button"
             className="btn avatar"
-            onClick={() => setIsSettingsOpen(true)}
-            aria-label="Student Profile"
-            title={name ? `Signed in as ${name}` : 'Set Profile Name'}
+            onClick={() => openSettings('general')}
+            aria-label={name ? `Profile: ${name}` : 'Set student profile'}
+            title={name ? `Signed in as ${name}` : 'Set Student Profile'}
           >
-            {name ? name[0].toUpperCase() : '?'}
+            {name ? name[0].toUpperCase() : <IconUser size={15} />}
           </button>
         </div>
       </header>
 
       {/* Main Content Area */}
       <main className="main-content">
-        {/* DASHBOARD VIEW */}
+        {/* DASHBOARD / WELCOME VIEW */}
         {view === 'dashboard' && (
           <>
-            {/* Hero Welcome */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <h1 style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', margin: 0 }}>
-                {name ? `${part}, ${name}` : part}
-              </h1>
-              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '15px' }}>
-                Transform educational documents into precision exam drills with verified scoring and spaced repetition.
-              </p>
-            </div>
-
-            {/* Active Document / Resume Card */}
-            {hasQuestions && activeExam ? (
-              <div
-                className="card"
-                style={{
-                  padding: '24px',
-                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, var(--bg-surface) 60%)',
-                  borderColor: 'rgba(99, 102, 241, 0.3)',
-                }}
-              >
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+            {!hasQuestions ? (
+              <LandingHero
+                onUploadClick={() => navigateTo('upload')}
+                onFlashcardsClick={() => navigateTo('flashcards')}
+                flashcardCount={flashcardCount}
+                offlineReady={aiStatus?.capabilities.ocr ?? true}
+              />
+            ) : (
+              <>
+                {/* Personalized Study Header */}
+                <div className="page-header">
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                      <span className="badge ok">Active Document</span>
-                      {activeExam.documentKind && (
-                        <span className="badge">{activeExam.documentKind.replace('_', ' ')}</span>
-                      )}
-                    </div>
-                    <strong style={{ fontSize: '19px', color: 'var(--text-primary)' }}>
-                      {activeExam.title}
-                    </strong>
-                    <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                      {questionsCount} questions ready • {knownAnswerCount} with verified source answers
-                      {activeExam.totalPages ? ` • ${activeExam.totalPages} page(s)` : ''}
-                    </div>
+                    <h1>{name ? `${part}, ${name}` : `${part}`}</h1>
+                    <p>
+                      {dueCardCount > 0
+                        ? `You have ${dueCardCount} flashcard${dueCardCount === 1 ? '' : 's'} due today and ${questionsCount} active exam questions.`
+                        : `${questionsCount} questions loaded in "${activeExam?.title}". Pick your next study mode below.`}
+                    </p>
                   </div>
-
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    <button className="btn secondary" type="button" onClick={() => setView('review')}>
-                      <IconBookOpen size={15} /> Review Library
-                    </button>
-                    <button className="btn secondary" type="button" onClick={() => startSession('shuffle')}>
-                      <IconShuffle size={15} /> Shuffle Drill
-                    </button>
-                    <button className="btn primary" type="button" onClick={() => startSession('exam')}>
-                      <IconArrowRight size={15} /> Start Exam ({questionsCount} Qs)
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => navigateTo('upload')}
+                  >
+                    <IconUpload size={15} /> Upload New Document
+                  </button>
                 </div>
 
-                {activeExam.processingReport && (
-                  <div style={{ marginTop: '16px' }}>
-                    <ProcessingReport report={activeExam.processingReport} compact />
+                {/* Active Document / Next Best Action Card */}
+                {activeExam && (
+                  <div
+                    className="card"
+                    style={{
+                      padding: '22px 24px',
+                      borderColor: 'var(--border-strong)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span className="badge ok">Active Document</span>
+                          {activeExam.documentKind && (
+                            <span className="badge">{activeExam.documentKind.replace('_', ' ')}</span>
+                          )}
+                          {needsAttentionCount > 0 && (
+                            <span className="badge warn">
+                              <IconAlertTriangle size={12} /> {needsAttentionCount} need review
+                            </span>
+                          )}
+                        </div>
+                        <strong style={{ fontSize: '19px', color: 'var(--text-primary)' }}>
+                          {activeExam.title}
+                        </strong>
+                        <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>
+                          {questionsCount} questions • {knownAnswerCount} with verified answers
+                          {activeExam.totalPages ? ` • ${activeExam.totalPages} page(s)` : ''}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        {needsAttentionCount > 0 ? (
+                          <button className="btn warm" type="button" onClick={() => navigateTo('review')}>
+                            <IconBookOpen size={15} /> Review {needsAttentionCount} Flagged
+                          </button>
+                        ) : (
+                          <button className="btn secondary" type="button" onClick={() => navigateTo('review')}>
+                            <IconBookOpen size={15} /> Open Library
+                          </button>
+                        )}
+                        <button className="btn primary" type="button" onClick={() => startSession('exam')}>
+                          <IconArrowRight size={15} /> Start Exam ({questionsCount} Qs)
+                        </button>
+                      </div>
+                    </div>
+
+                    {activeExam.processingReport && (
+                      <div style={{ marginTop: '8px' }}>
+                        <ProcessingReport report={activeExam.processingReport} compact />
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            ) : (
-              /* No document loaded CTA */
-              <div
-                className="card"
-                style={{
-                  padding: '32px 24px',
-                  textAlign: 'center',
-                  background: 'var(--bg-surface)',
-                  border: '1px dashed var(--border-strong)',
-                }}
-              >
-                <div className="drop-icon-wrap" style={{ margin: '0 auto 12px' }}>
-                  <IconDocument size={28} />
+
+                {/* Balanced 2x2 Study Modes Grid */}
+                <div className="cards">
+                  <article className="card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-text)' }}>
+                      <IconBookOpen size={19} />
+                      <h2>Simulated Exam</h2>
+                    </div>
+                    <p style={{ fontSize: '13.5px', margin: 0 }}>
+                      Timed test environment. Only verified keys count toward your score; AI proposals are flagged separately.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn primary sm"
+                      onClick={() => startSession('exam')}
+                      style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                    >
+                      Start Exam ({questionsCount} Qs)
+                    </button>
+                  </article>
+
+                  <article className="card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-ok-text)' }}>
+                      <IconCheckCircle size={19} />
+                      <h2>Interactive Practice</h2>
+                    </div>
+                    <p style={{ fontSize: '13.5px', margin: 0 }}>
+                      Immediate feedback after each question with step-by-step explanations and answer challenge tools.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn secondary sm"
+                      onClick={() => startSession('practice')}
+                      style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                    >
+                      Start Practice ({questionsCount} Qs)
+                    </button>
+                  </article>
+
+                  <article className="card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-purple-text)' }}>
+                      <IconShuffle size={19} />
+                      <h2>Shuffle Drill</h2>
+                    </div>
+                    <p style={{ fontSize: '13.5px', margin: 0 }}>
+                      Randomize question order and answer choices while preserving exact answer-key mappings.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn secondary sm"
+                      onClick={() => startSession('shuffle')}
+                      style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                    >
+                      Start Shuffle ({questionsCount} Qs)
+                    </button>
+                  </article>
+
+                  <article className="card">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-info-text)' }}>
+                        <IconLayers size={19} />
+                        <h2>Spaced Repetition</h2>
+                      </div>
+                      {dueCardCount > 0 && <span className="badge warm">{dueCardCount} due</span>}
+                    </div>
+                    <p style={{ fontSize: '13.5px', margin: 0 }}>
+                      Review reliably answered questions with SM-2 interval scheduling for long-term retention.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn secondary sm"
+                      onClick={() => navigateTo('flashcards')}
+                      style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                    >
+                      Open Flashcards ({flashcardCount})
+                    </button>
+                  </article>
                 </div>
-                <strong style={{ fontSize: '18px', color: 'var(--text-primary)' }}>
-                  No active document loaded
-                </strong>
-                <p style={{ margin: '6px 0 16px', color: 'var(--text-secondary)', fontSize: '14px', maxWidth: '440px', marginLeft: 'auto', marginRight: 'auto' }}>
-                  Upload an exam paper, worksheet, or study notes as a PDF or image to extract questions and begin verified practice.
-                </p>
-                <button
-                  className="btn primary lg"
-                  type="button"
-                  onClick={() => setView('upload')}
-                  style={{ alignSelf: 'center' }}
-                >
-                  <IconPlus size={16} /> Upload Exam Document
-                </button>
+              </>
+            )}
+
+            {/* Weak Topic Quick-Launch (if detected) */}
+            {topWeakTopic && (
+              <div className="card" style={{ padding: '16px 20px', borderColor: 'var(--accent-warm-border)' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <IconAlertTriangle size={18} style={{ color: 'var(--accent-warm)' }} />
+                    <div>
+                      <strong style={{ fontSize: '14px' }}>Recommended Revision: {topWeakTopic.topic}</strong>
+                      <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                        {topWeakTopic.incorrectCount} of {topWeakTopic.totalCount} missed in recent practice
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" className="btn secondary sm" onClick={() => navigateTo('analytics')}>
+                    View Analytics <IconArrowRight size={13} />
+                  </button>
+                </div>
               </div>
             )}
 
-            {/* Quick Action Cards */}
-            <div className="cards">
-              <article className="card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-text)' }}>
-                  <IconBookOpen size={20} />
-                  <h2 style={{ fontSize: '17px' }}>Simulated Exam</h2>
-                </div>
-                <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-                  Formal timed test environment. Questions and verified keys are scored objectively; uncertain answers are flagged separately.
-                </p>
-                <button
-                  className="btn primary sm"
-                  disabled={!hasQuestions}
-                  onClick={() => startSession('exam')}
-                  style={{ marginTop: 'auto' }}
-                >
-                  Start Exam {hasQuestions && `(${questionsCount} Qs)`}
-                </button>
-              </article>
-
-              <article className="card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-ok-text)' }}>
-                  <IconCheckCircle size={20} />
-                  <h2 style={{ fontSize: '17px' }}>Interactive Practice</h2>
-                </div>
-                <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-                  Learn at your own rhythm with instant feedback, explanations, step-by-step reasoning, and challenge tools.
-                </p>
-                <button
-                  className="btn secondary sm"
-                  disabled={!hasQuestions}
-                  onClick={() => startSession('practice')}
-                  style={{ marginTop: 'auto' }}
-                >
-                  Start Practice {hasQuestions && `(${questionsCount} Qs)`}
-                </button>
-              </article>
-
-              <article className="card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-purple-text)' }}>
-                  <IconShuffle size={20} />
-                  <h2 style={{ fontSize: '17px' }}>Shuffle Exercises</h2>
-                </div>
-                <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-                  Randomize question order and answer choices while mathematically preserving correct answer mappings to prevent rote memorization.
-                </p>
-                <button
-                  className="btn secondary sm"
-                  disabled={!hasQuestions}
-                  onClick={() => startSession('shuffle')}
-                  style={{ marginTop: 'auto' }}
-                >
-                  Start Shuffle {hasQuestions && `(${questionsCount} Qs)`}
-                </button>
-              </article>
-
-              <article className="card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-info-text)' }}>
-                  <IconLayers size={20} />
-                  <h2 style={{ fontSize: '17px' }}>Spaced Repetition</h2>
-                </div>
-                <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: 0 }}>
-                  Review reliably answered questions with SM-2 interval scheduling to ensure permanent memory retention before your test.
-                </p>
-                <button
-                  className="btn secondary sm"
-                  type="button"
-                  onClick={() => setView('flashcards')}
-                  style={{ marginTop: 'auto' }}
-                >
-                  Open Flashcards ({flashcardCount})
-                </button>
-              </article>
-            </div>
-
-            {/* System Engine Status Card */}
-            <div className="card" style={{ padding: '16px 20px', background: 'var(--bg-subtle)' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span className={`badge ${aiStatus?.configured ? 'ok' : 'warn'}`}>
-                    <IconSparkles size={13} />
-                    {aiStatus
-                      ? aiStatus.configured
-                        ? `AI Ready: ${aiStatus.provider}/${aiStatus.model}`
-                        : 'AI Offline (Credentials not set)'
-                      : 'Checking AI status…'}
-                  </span>
-                  <span className={`badge ${aiStatus?.capabilities.ocr ? 'ok' : 'warn'}`}>
-                    Tesseract OCR {aiStatus?.capabilities.ocr ? 'Ready' : 'Unavailable'}
-                  </span>
-                  {aiStatus?.configured && !aiStatus.verifierConfigured && (
-                    <span className="badge warn">Verifier: Arithmetic & Proposals</span>
-                  )}
-                </div>
-
-                <button className="btn ghost sm" onClick={() => setIsSettingsOpen(true)}>
-                  Configure Engine <IconArrowRight size={13} />
-                </button>
-              </div>
-            </div>
-
-            {/* Recent Sessions Table */}
+            {/* Recent Sessions */}
             {attempts.length > 0 && (
               <div className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h3 style={{ margin: 0, fontSize: '17px' }}>Recent Practice Sessions</h3>
-                  <button className="btn ghost sm" onClick={() => setView('analytics')}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <h2 style={{ margin: 0, fontSize: '17px' }}>Recent Practice Sessions</h2>
+                  <button type="button" className="btn ghost sm" onClick={() => navigateTo('analytics')}>
                     View Full Analytics <IconArrowRight size={13} />
                   </button>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {attempts.slice(0, 4).map((a) => (
-                    <div
+                    <button
                       key={a.id}
+                      type="button"
                       onClick={() => viewAttemptDetails(a)}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        width: '100%',
+                        textAlign: 'left',
                         padding: '12px 14px',
                         borderRadius: 'var(--radius-md)',
                         background: 'var(--bg-subtle)',
                         border: '1px solid var(--border-subtle)',
                         cursor: 'pointer',
-                        transition: 'all 0.15s ease',
+                        color: 'inherit',
+                        fontFamily: 'inherit',
                       }}
                     >
                       <div>
-                        <strong style={{ fontSize: '14.5px' }}>{a.examTitle}</strong>
+                        <strong style={{ fontSize: '14.5px', color: 'var(--text-primary)' }}>{a.examTitle}</strong>
                         <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
                           Mode: <span style={{ textTransform: 'capitalize' }}>{a.mode}</span> • Completed{' '}
                           {new Date(a.completedAt).toLocaleDateString()}
@@ -598,32 +671,58 @@ export function Home() {
                         )}
                         <IconArrowRight size={14} style={{ color: 'var(--text-tertiary)' }} />
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
             )}
+
+            {/* Compact System Engine Status Bar */}
+            <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-subtle)' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span className={`badge ${aiStatus?.capabilities.ocr ? 'ok' : 'warn'}`}>
+                    Offline OCR {aiStatus?.capabilities.ocr ? 'Ready' : 'Unavailable'}
+                  </span>
+                  <span className={`badge ${aiStatus?.configured ? 'ok' : 'warn'}`}>
+                    <IconSparkles size={12} />
+                    {aiStatus
+                      ? aiStatus.configured
+                        ? `AI Ready: ${aiStatus.provider}/${aiStatus.model}`
+                        : 'AI Optional (Offline Mode)'
+                      : 'Checking engine status…'}
+                  </span>
+                  {aiStatus?.configured && !aiStatus.verifierConfigured && (
+                    <span className="badge info">Verifier: Deterministic Math</span>
+                  )}
+                </div>
+
+                <button type="button" className="btn ghost sm" onClick={() => openSettings('ai')}>
+                  Engine Status <IconArrowRight size={13} />
+                </button>
+              </div>
+            </div>
           </>
         )}
 
         {/* UPLOAD VIEW */}
         {view === 'upload' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="page-header">
               <div>
-                <h2 style={{ margin: 0, fontSize: '24px' }}>Upload Educational Document</h2>
-                <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)' }}>
-                  Extract questions, mathematical expressions, options, and official answer keys.
+                <h1>Upload Educational Document</h1>
+                <p>
+                  Extract questions, mathematical expressions, options, and official answer keys locally.
                 </p>
               </div>
-              <button className="btn secondary" onClick={() => setView('dashboard')}>
+              <button type="button" className="btn secondary" onClick={() => navigateTo('dashboard')}>
                 Back to Dashboard
               </button>
             </div>
 
             <UploadZone
               onExamLoaded={handleExamLoaded}
-              onNavigateToReview={() => setView('review')}
+              onNavigateToReview={() => navigateTo('review')}
             />
           </div>
         )}
@@ -636,7 +735,7 @@ export function Home() {
             onStartExam={(qs) => startSession('exam', qs, { persist: true })}
             onStartPractice={(qs) => startSession('practice', qs, { persist: true })}
             onStartShuffle={(qs) => startSession('shuffle', qs, { persist: true })}
-            onCancel={() => setView('dashboard')}
+            onCancel={() => navigateTo('dashboard')}
             aiStatus={aiStatus}
             processingReport={activeExam.processingReport}
           />
@@ -649,7 +748,7 @@ export function Home() {
             examTitle={sessionTitle || activeExam?.title || 'Practice session'}
             mode={sessionMode}
             onComplete={handleSessionComplete}
-            onExit={() => setView('dashboard')}
+            onExit={() => navigateTo('dashboard')}
             aiStatus={aiStatus}
           />
         )}
@@ -663,12 +762,12 @@ export function Home() {
                 title: currentAttempt.examTitle,
               })
             }
-            onReviewQuestions={() => setView('review')}
-            onExit={() => setView('dashboard')}
+            onReviewQuestions={() => navigateTo('review')}
+            onExit={() => navigateTo('dashboard')}
             onPracticeQuestions={(qs) =>
               startSession('practice', qs, { title: currentAttempt.examTitle })
             }
-            onOpenFlashcards={() => setView('flashcards')}
+            onOpenFlashcards={() => navigateTo('flashcards')}
           />
         )}
 
@@ -676,7 +775,8 @@ export function Home() {
         {view === 'flashcards' && (
           <FlashcardsView
             questions={activeExam?.questions}
-            onExit={() => setView('dashboard')}
+            onExit={() => navigateTo('dashboard')}
+            onUpload={() => navigateTo('upload')}
             onPractice={(qs) =>
               startSession('practice', qs, { title: 'Spaced repetition practice' })
             }
@@ -691,27 +791,40 @@ export function Home() {
             onPracticeQuestions={(qs) =>
               startSession('practice', qs, { title: 'Targeted Revision Practice' })
             }
-            onExit={() => setView('dashboard')}
+            onExit={() => navigateTo('dashboard')}
           />
         )}
       </main>
 
-      {/* History Modal / Drawer */}
+      {/* History Modal */}
       {isHistoryOpen && (
-        <div className="modal-overlay" onClick={() => setIsHistoryOpen(false)} role="dialog" aria-modal="true">
+        <div
+          className="modal-overlay"
+          onClick={() => setIsHistoryOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="historyModalTitle"
+        >
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <IconHistory size={20} style={{ color: 'var(--accent-text)' }} />
-                <h3 style={{ margin: 0, fontSize: '18px' }}>Practice History ({attempts.length})</h3>
+                <h2 id="historyModalTitle" style={{ margin: 0, fontSize: '17px' }}>
+                  Practice History ({attempts.length})
+                </h2>
               </div>
-              <button className="btn ghost sm icon-only" onClick={() => setIsHistoryOpen(false)}>
-                ✕
+              <button
+                type="button"
+                className="btn ghost sm icon-only"
+                onClick={() => setIsHistoryOpen(false)}
+                aria-label="Close history dialog"
+              >
+                <IconX size={16} />
               </button>
             </div>
 
             {attempts.length === 0 ? (
-              <div style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
+              <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
                 No completed attempts yet. Take an exam simulation or practice session to track your progress.
               </div>
             ) : (
@@ -720,6 +833,9 @@ export function Home() {
                   <div
                     key={a.id}
                     onClick={() => viewAttemptDetails(a)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && viewAttemptDetails(a)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -742,24 +858,22 @@ export function Home() {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <button
-                        className="btn ghost sm icon-only danger"
-                        type="button"
-                        onClick={(e) => handleDeleteAttempt(e, a.id)}
-                        aria-label="Delete attempt"
-                        title="Delete attempt"
-                      >
-                        <IconTrash size={14} />
-                      </button>
-                    </div>
+                    <button
+                      className="btn ghost sm icon-only danger"
+                      type="button"
+                      onClick={(e) => handleDeleteAttempt(e, a.id)}
+                      aria-label={`Delete attempt ${a.examTitle}`}
+                      title="Delete attempt"
+                    >
+                      <IconTrash size={14} />
+                    </button>
                   </div>
                 ))}
               </div>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
-              <button className="btn secondary" onClick={() => setIsHistoryOpen(false)}>
+              <button type="button" className="btn secondary" onClick={() => setIsHistoryOpen(false)}>
                 Close
               </button>
             </div>
@@ -767,17 +881,19 @@ export function Home() {
         </div>
       )}
 
-      {/* Command Palette (Ctrl+K) */}
+      {/* Command Palette */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         attempts={attempts}
+        hasActiveExam={hasQuestions}
+        shortcutLabel={shortcutLabel}
         onSelectAttempt={viewAttemptDetails}
-        onNavigate={(targetView) => setView(targetView)}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onNavigate={(targetView) => navigateTo(targetView)}
+        onOpenSettings={() => openSettings('general')}
       />
 
-      {/* Settings & System Engine Modal */}
+      {/* Settings & Engine Status Modal */}
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
@@ -786,6 +902,7 @@ export function Home() {
         onSaveName={handleSaveName}
         theme={theme}
         onToggleTheme={toggleTheme}
+        initialTab={settingsTab}
       />
     </div>
   );
