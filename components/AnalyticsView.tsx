@@ -95,19 +95,17 @@ export function AnalyticsView({
   return (
     <section aria-labelledby="analyticsTitle" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+      <div className="page-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <IconBarChart size={24} style={{ color: 'var(--accent-text)' }} />
-            <h2 id="analyticsTitle" style={{ margin: 0, fontSize: '24px' }}>
-              Learning Analytics & Mastery
-            </h2>
-          </div>
-          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '14px' }}>
+          <h1 id="analyticsTitle">
+            <IconBarChart size={22} style={{ color: 'var(--accent-text)' }} />
+            Learning Analytics & Mastery
+          </h1>
+          <p>
             Empirical insights based exclusively on your verified answer keys and completed practice sessions.
           </p>
         </div>
-        <button className="btn secondary" onClick={onExit}>
+        <button type="button" className="btn secondary" onClick={onExit}>
           Back to Dashboard
         </button>
       </div>
@@ -159,7 +157,9 @@ export function AnalyticsView({
 
           {stats.weakTopics.length === 0 ? (
             <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '13.5px' }}>
-              No critical weak topics detected. Great work!
+              {stats.totalAttempts === 0
+                ? 'Complete your first exam or practice session to detect weak topics.'
+                : 'No critical weak topics detected across your completed sessions.'}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '8px' }}>

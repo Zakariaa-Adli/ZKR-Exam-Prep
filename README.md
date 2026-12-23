@@ -16,12 +16,12 @@ Transform educational documents, worksheets, and exam papers (PDF or image) into
   - **Level 4 — Human Confirmation**: Verified and confirmed by you.
 - **Offline Core Architecture**:
   - PDF extraction (`unpdf`), OCR (`tesseract.js` + `@napi-rs/canvas`), parser, SM-2 flashcards, and scoring run 100% locally on your machine without requiring external credentials.
-- **Modern Experience & Design System**:
-  - Designed with Linear, Stripe, and Vercel-inspired precision.
-  - Native Dark and Light themes with persistent state.
-  - Global Command Palette (`Ctrl+K` / `⌘K`) for instant navigation and search across past exams.
+- **Alpine Precision Design System & Brand Identity**:
+  - Grounded in the official ZKR monogram (`public/logo/ZKR-Monochrome Black.jpg`) and art-directed alpine hero (`public/hero/hero.jpg`).
+  - Native Dark ("Alpine Night") and Light ("Glacial Paper") themes with persistent state and accessible `:focus-visible` rings.
+  - URL-synced navigation (`?view=...`) with scroll-to-top reset, platform-aware Command Palette (`Ctrl+K` / `⌘K`), and responsive mobile layout.
   - Distraction-free Exam Simulator with hotkeys, live timer, flag-for-review, and palette navigator.
-  - Flashcard Study Deck mode with 3D flip card and SM-2 recall grading (`Again`, `Hard`, `Good`, `Easy`).
+  - Flashcard Study Deck mode with SM-2 recall grading (`Again`, `Hard`, `Good`, `Easy`).
   - Learning Analytics dashboard with weak-topic diagnostics and 1-click targeted revision drills.
 
 ---

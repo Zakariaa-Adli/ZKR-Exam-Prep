@@ -36,15 +36,17 @@ ZKR ExamPrep transforms educational documents, worksheets, and exam papers (PDF 
 - `lib/ai/explain.ts`: Explanations (simpler, step-by-step, example), answer challenges, and similar-question synthesis.
 
 ### UI & Product Components
-- `components/Home.tsx`: Application shell orchestrator, top navigation tabs, active exam banner, dashboard statistics, theme toggle, and keyboard shortcuts.
-- `components/UploadZone.tsx`: High-fidelity drag-and-drop zone with animated hover, file format chips (PDF, JPG, PNG, WebP), live stage-by-stage processing feedback, and inline PDF/image preview.
+- `components/ui/BrandLogo.tsx`: Official ZKR monogram (`public/logo/ZKR-Monochrome Black.jpg`) with theme-adaptive blend modes.
+- `components/LandingHero.tsx`: Art-directed welcome hero (`public/hero/hero.jpg`) with 4-level verification trust strip and 4-stage workflow overview.
+- `components/Home.tsx`: Application shell orchestrator, URL-synced navigation (`?view=...`), active-exam "Next Best Action" dashboard, balanced 2x2 study modes grid, theme toggle, and keyboard shortcuts.
+- `components/UploadZone.tsx`: Drag-and-drop upload with magic-byte validation, left-aligned OCR/AI engine toggles, 4-stage pipeline feedback, and inline PDF/image preview.
 - `components/QuestionReview.tsx`: Question library with live text filter, status badges, verification level indicators, inline prompt/option editors, add/merge/split/remove, and dispute resolution banner.
 - `components/PracticeSession.tsx`: Timed exam and practice simulator with live timer, question palette, flag toggle (`F`), instant practice check, AI explanations, and hotkey option selection (`1`-`9`).
 - `components/ExamResultView.tsx`: Verified score hero distinguishing scored keys from proposals, diagnostic weak-topic bars, mistake review, and 1-click targeted revision drill launcher.
-- `components/FlashcardsView.tsx`: Spaced repetition flashcards with SM-2 interval scheduling, interactive 3D card study mode, recall grading hotkeys (`1`-`4`), and deck statistics.
+- `components/FlashcardsView.tsx`: Spaced repetition flashcards with SM-2 interval scheduling, interactive card study mode, recall grading hotkeys (`1`-`4`), and deck statistics.
 - `components/AnalyticsView.tsx`: Comprehensive learning analytics, mastery distribution, weak topics ranking, and session history progression.
 - `components/SettingsModal.tsx`: Platform settings, live AI & OCR engine status, dark/light appearance toggle, and complete JSON backup export/import.
-- `components/CommandPalette.tsx`: Global search & command palette (`Ctrl+K` / `⌘K`) for instant attempt search and view navigation.
+- `components/CommandPalette.tsx`: Global search & command palette (`Ctrl+K` / `⌘K`) for instant attempt search and context-aware view navigation.
 - `components/ui/Toast.tsx`: Non-blocking, accessible toast notification system.
 - `components/ui/icons.tsx`: Zero-dependency, lightweight, crisp SVG icon library.
 - `components/ProcessingReport.tsx`: Detailed diagnostics: per-page extraction log, failed pages, suspicious pages, and potential duplicates.

@@ -402,9 +402,9 @@ export function PracticeSession({
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h2 id="sessionTitle" style={{ margin: 0, fontSize: '22px' }}>
+            <h1 id="sessionTitle" style={{ margin: 0, fontSize: 'clamp(20px, 2.5vw, 24px)' }}>
               {examTitle}
-            </h2>
+            </h1>
             <span className="badge accent">
               {isShuffle ? 'Shuffled Practice' : isPractice ? 'Interactive Practice' : 'Simulated Exam'}
             </span>
