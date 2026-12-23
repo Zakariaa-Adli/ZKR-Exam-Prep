@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090d16",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1d" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -21,10 +24,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

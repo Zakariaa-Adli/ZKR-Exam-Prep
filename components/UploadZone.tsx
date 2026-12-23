@@ -238,21 +238,8 @@ export function UploadZone({ onExamLoaded, onNavigateToReview }: UploadZoneProps
         </div>
 
         {/* Engine options */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '12px',
-            justifyContent: 'center',
-            padding: '12px 18px',
-            borderRadius: 'var(--radius-lg)',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-default)',
-            maxWidth: '680px',
-            width: '100%',
-          }}
-        >
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+        <div className="upload-options-grid">
+          <label className="upload-option-card">
             <input
               type="checkbox"
               checked={useOcr}
@@ -260,12 +247,15 @@ export function UploadZone({ onExamLoaded, onNavigateToReview }: UploadZoneProps
               onChange={(e) => setUseOcr(e.target.checked)}
               style={{ accentColor: 'var(--accent-primary)' }}
             />
-            <span>
-              <strong>OCR Engine:</strong> Extract scanned pages with offline Tesseract
-            </span>
+            <div>
+              <strong style={{ display: 'block', color: 'var(--text-primary)' }}>Offline OCR Engine</strong>
+              <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                Extract scanned PDFs & photos locally via Tesseract
+              </span>
+            </div>
           </label>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+          <label className="upload-option-card">
             <input
               type="checkbox"
               checked={useAi}
@@ -273,9 +263,12 @@ export function UploadZone({ onExamLoaded, onNavigateToReview }: UploadZoneProps
               onChange={(e) => setUseAi(e.target.checked)}
               style={{ accentColor: 'var(--accent-primary)' }}
             />
-            <span>
-              <strong>AI Solver:</strong> Propose answers for unkeyed items (optional)
-            </span>
+            <div>
+              <strong style={{ display: 'block', color: 'var(--text-primary)' }}>AI Solver (Optional)</strong>
+              <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                Propose answers for unkeyed items (marked L2)
+              </span>
+            </div>
           </label>
         </div>
 
@@ -309,16 +302,28 @@ export function UploadZone({ onExamLoaded, onNavigateToReview }: UploadZoneProps
         {/* Status Message */}
         {uploading && (
           <div
+            role="status"
+            aria-live="polite"
             style={{
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               gap: '8px',
+              padding: '10px 16px',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--accent-subtle)',
+              border: '1px solid var(--border-default)',
               color: 'var(--accent-text)',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: 500,
+              maxWidth: '520px',
+              width: '100%',
             }}
           >
             <span>{state.progressStep}</span>
+            <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
+              Pipeline: Validate Header → Extract / OCR → Parse Questions → Verify Keys
+            </span>
           </div>
         )}
 

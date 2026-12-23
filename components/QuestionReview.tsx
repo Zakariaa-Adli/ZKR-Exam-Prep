@@ -565,9 +565,9 @@ export function QuestionReview({
       {/* Top Header */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <div>
-          <h2 id="reviewTitle" style={{ margin: 0, fontSize: '24px' }}>
+          <h1 id="reviewTitle" style={{ margin: 0, fontSize: 'clamp(22px, 2.8vw, 26px)' }}>
             Question Library & Review — {examTitle}
-          </h2>
+          </h1>
           <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '14px' }}>
             {questions.length} questions total ({questions.length - unkeyedCount} verified keys, {unkeyedCount} unkeyed). Official source keys are strictly preserved.
           </p>

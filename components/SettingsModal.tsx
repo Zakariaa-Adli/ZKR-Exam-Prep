@@ -29,6 +29,7 @@ interface SettingsModalProps {
   onSaveName: (name: string) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  initialTab?: 'general' | 'ai' | 'data';
 }
 
 export function SettingsModal({
@@ -39,10 +40,27 @@ export function SettingsModal({
   onSaveName,
   theme,
   onToggleTheme,
+  initialTab = 'general',
 }: SettingsModalProps) {
   const [draftName, setDraftName] = useState(name);
-  const [activeTab, setActiveTab] = useState<'general' | 'ai' | 'data'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'ai' | 'data'>(initialTab);
   const { success, error } = useToast();
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab);
+      setDraftName(name);
+    }
+  }, [isOpen, initialTab, name]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -212,8 +230,8 @@ export function SettingsModal({
                 </span>
               </div>
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div><strong>Primary Provider:</strong> {aiStatus?.provider ?? 'None'}</div>
-                <div><strong>Primary Model:</strong> {aiStatus?.model ?? 'None'}</div>
+                <div><strong>Primary Provider:</strong> {aiStatus?.provider || 'None (Offline Mode)'}</div>
+                <div><strong>Primary Model:</strong> {aiStatus?.model || 'Not configured'}</div>
                 <div>
                   <strong>Independent Verifier Model:</strong>{' '}
                   {aiStatus?.verifierConfigured ? (
@@ -226,6 +244,11 @@ export function SettingsModal({
                     </span>
                   )}
                 </div>
+                {!aiStatus?.configured && (
+                  <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'var(--text-tertiary)' }}>
+                    To enable optional AI solving, set <code>AI_PROVIDER</code>, <code>AI_API_KEY</code>, and <code>AI_MODEL</code> in your server <code>.env.local</code> file. Keys never leave the server.
+                  </p>
+                )}
               </div>
             </div>
 

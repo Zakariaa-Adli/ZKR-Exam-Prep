@@ -16,7 +16,6 @@ import {
   saveFlashcards,
 } from '../lib/storage/history';
 import {
-  IconShuffle,
   IconLayers,
   IconCheck,
   IconSparkles,
@@ -28,6 +27,7 @@ import { useToast } from './ui/Toast';
 interface FlashcardsViewProps {
   questions?: Question[];
   onExit: () => void;
+  onUpload?: () => void;
   onPractice?: (questions: Question[]) => void;
 }
 
@@ -59,7 +59,7 @@ function cardToQuestion(card: FlashcardItem, index: number): Question {
   };
 }
 
-export function FlashcardsView({ questions, onExit, onPractice }: FlashcardsViewProps) {
+export function FlashcardsView({ questions, onExit, onUpload, onPractice }: FlashcardsViewProps) {
   const [cards, setCards] = useState<FlashcardItem[]>([]);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [showAll, setShowAll] = useState(false);
@@ -148,23 +148,18 @@ export function FlashcardsView({ questions, onExit, onPractice }: FlashcardsView
   return (
     <section aria-labelledby="flashcardsTitle" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Top Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+      <div className="page-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <IconShuffle size={22} style={{ color: 'var(--accent-text)' }} />
-            <h2 id="flashcardsTitle" style={{ margin: 0, fontSize: '24px' }}>
-              Spaced Repetition Flashcards
-            </h2>
-          </div>
-          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '14px' }}>
+          <h1 id="flashcardsTitle">
+            <IconLayers size={22} style={{ color: 'var(--accent-text)' }} />
+            Spaced Repetition Flashcards
+          </h1>
+          <p>
             Powered by the SM-2 spaced repetition algorithm. Reinforce durable long-term memory.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button className="btn secondary" type="button" onClick={onExit}>
-            Dashboard
-          </button>
           <button
             className="btn secondary"
             type="button"
@@ -180,6 +175,9 @@ export function FlashcardsView({ questions, onExit, onPractice }: FlashcardsView
             disabled={!onPractice || due.length === 0}
           >
             <IconSparkles size={15} /> Practice Due Cards ({due.length})
+          </button>
+          <button className="btn secondary" type="button" onClick={onExit}>
+            Back to Dashboard
           </button>
         </div>
       </div>
@@ -253,11 +251,15 @@ export function FlashcardsView({ questions, onExit, onPractice }: FlashcardsView
           <p style={{ margin: '6px 0 16px 0', color: 'var(--text-secondary)', fontSize: '14px', maxWidth: '480px', marginLeft: 'auto', marginRight: 'auto' }}>
             Upload an exam or worksheet, review the questions, and click &quot;Create Cards from Active Exam&quot; to build an intelligent SM-2 repetition deck.
           </p>
-          {questions && questions.length > 0 && (
-            <button className="btn primary" onClick={handleCreate} style={{ alignSelf: 'center' }}>
+          {questions && questions.length > 0 ? (
+            <button type="button" className="btn primary" onClick={handleCreate} style={{ alignSelf: 'center' }}>
               Create {questions.length} Cards from Current Exam
             </button>
-          )}
+          ) : onUpload ? (
+            <button type="button" className="btn primary" onClick={onUpload} style={{ alignSelf: 'center' }}>
+              Upload Exam Document
+            </button>
+          ) : null}
         </div>
       ) : visible.length === 0 ? (
         <div className="card" style={{ padding: '36px', textAlign: 'center' }}>

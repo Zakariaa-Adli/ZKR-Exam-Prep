@@ -103,9 +103,9 @@ export function ExamResultView({
       {/* Top Header */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <div>
-          <h2 id="resultTitle" style={{ margin: 0, fontSize: '24px' }}>
+          <h1 id="resultTitle" style={{ margin: 0, fontSize: 'clamp(22px, 2.8vw, 26px)' }}>
             Results & Mastery — {attempt.examTitle}
-          </h2>
+          </h1>
           <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '14px' }}>
             Completed {new Date(attempt.completedAt).toLocaleString()} • Mode: <span style={{ textTransform: 'capitalize' }}>{attempt.mode}</span>
           </p>

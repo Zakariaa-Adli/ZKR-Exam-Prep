@@ -7,7 +7,7 @@ import {
   IconDocument,
   IconLayers,
   IconBookOpen,
-  IconShuffle,
+  IconCheckCircle,
   IconBarChart,
   IconSettings,
   IconClock,
@@ -18,6 +18,8 @@ interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
   attempts: ExamAttempt[];
+  hasActiveExam?: boolean;
+  shortcutLabel?: string;
   onSelectAttempt: (attempt: ExamAttempt) => void;
   onNavigate: (view: 'dashboard' | 'upload' | 'review' | 'practice' | 'flashcards' | 'analytics') => void;
   onOpenSettings: () => void;
@@ -27,6 +29,8 @@ export function CommandPalette({
   isOpen,
   onClose,
   attempts,
+  hasActiveExam = false,
+  shortcutLabel = 'Ctrl+K',
   onSelectAttempt,
   onNavigate,
   onOpenSettings,
@@ -73,11 +77,15 @@ export function CommandPalette({
   const navItems: PaletteItem[] = [
     { id: 'nav-dash', label: 'Go to Dashboard', icon: <IconLayers size={16} />, action: () => { onNavigate('dashboard'); onClose(); } },
     { id: 'nav-upload', label: 'Upload New Exam / Document', icon: <IconDocument size={16} />, action: () => { onNavigate('upload'); onClose(); } },
-    { id: 'nav-review', label: 'Question Library & Review', icon: <IconBookOpen size={16} />, action: () => { onNavigate('review'); onClose(); } },
-    { id: 'nav-practice', label: 'Start Practice Session', icon: <IconBookOpen size={16} />, action: () => { onNavigate('practice'); onClose(); } },
-    { id: 'nav-flashcards', label: 'Open Spaced Repetition Flashcards', icon: <IconShuffle size={16} />, action: () => { onNavigate('flashcards'); onClose(); } },
+    ...(hasActiveExam
+      ? [
+          { id: 'nav-review', label: 'Question Library & Review', icon: <IconBookOpen size={16} />, action: () => { onNavigate('review'); onClose(); } },
+          { id: 'nav-practice', label: 'Start Practice Session', icon: <IconCheckCircle size={16} />, action: () => { onNavigate('practice'); onClose(); } },
+        ]
+      : []),
+    { id: 'nav-flashcards', label: 'Open Spaced Repetition Flashcards', icon: <IconLayers size={16} />, action: () => { onNavigate('flashcards'); onClose(); } },
     { id: 'nav-analytics', label: 'View Learning Analytics', icon: <IconBarChart size={16} />, action: () => { onNavigate('analytics'); onClose(); } },
-    { id: 'nav-settings', label: 'Open Settings & Engine Config', icon: <IconSettings size={16} />, action: () => { onOpenSettings(); onClose(); } },
+    { id: 'nav-settings', label: 'Open Settings & Engine Status', icon: <IconSettings size={16} />, action: () => { onOpenSettings(); onClose(); } },
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
 
   // Matched attempts
@@ -130,7 +138,7 @@ export function CommandPalette({
               color: 'var(--text-primary)',
             }}
           />
-          <button className="btn ghost sm icon-only" onClick={onClose}>
+          <button type="button" className="btn ghost sm icon-only" onClick={onClose} aria-label="Close command palette">
             <IconX size={16} />
           </button>
         </div>
@@ -190,7 +198,7 @@ export function CommandPalette({
           }}
         >
           <span>Use <kbd>↑</kbd> <kbd>↓</kbd> to navigate, <kbd>↵</kbd> to select</span>
-          <span><kbd>ESC</kbd> to close</span>
+          <span><kbd>{shortcutLabel}</kbd> toggle · <kbd>ESC</kbd> close</span>
         </div>
       </div>
     </div>
