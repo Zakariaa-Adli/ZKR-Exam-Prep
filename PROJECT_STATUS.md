@@ -36,9 +36,10 @@ ZKR ExamPrep transforms educational documents, worksheets, and exam papers (PDF 
 - `lib/ai/explain.ts`: Explanations (simpler, step-by-step, example), answer challenges, and similar-question synthesis.
 
 ### UI & Product Components
+- `components/GlobalBackdrop.tsx`: Persistent full-viewport atmospheric backdrop (`public/hero/hero.jpg`) with adaptive Landing, Workspace, and Focus modes.
 - `components/ui/BrandLogo.tsx`: Official ZKR monogram (`public/logo/ZKR-Monochrome Black.jpg`) with theme-adaptive blend modes.
-- `components/LandingHero.tsx`: Art-directed welcome hero (`public/hero/hero.jpg`) with 4-level verification trust strip and 4-stage workflow overview.
-- `components/Home.tsx`: Application shell orchestrator, URL-synced navigation (`?view=...`), active-exam "Next Best Action" dashboard, balanced 2x2 study modes grid, theme toggle, and keyboard shortcuts.
+- `components/LandingHero.tsx`: Open editorial hero with serif display headline, hairline-ruled 4-level verification ledger, and 4-stage workflow index.
+- `components/Home.tsx`: Application shell orchestrator, underline editorial nav, URL-synced navigation (`?view=...`), asymmetric `.workspace-grid` + `.action-list` study modes, theme toggle, and keyboard shortcuts.
 - `components/UploadZone.tsx`: Drag-and-drop upload with magic-byte validation, left-aligned OCR/AI engine toggles, 4-stage pipeline feedback, and inline PDF/image preview.
 - `components/QuestionReview.tsx`: Question library with live text filter, status badges, verification level indicators, inline prompt/option editors, add/merge/split/remove, and dispute resolution banner.
 - `components/PracticeSession.tsx`: Timed exam and practice simulator with live timer, question palette, flag toggle (`F`), instant practice check, AI explanations, and hotkey option selection (`1`-`9`).
