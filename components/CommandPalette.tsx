@@ -11,6 +11,8 @@ import {
   IconBarChart,
   IconSettings,
   IconClock,
+  IconShield,
+  IconSparkles,
   IconX,
 } from './ui/icons';
 
@@ -21,7 +23,9 @@ interface CommandPaletteProps {
   hasActiveExam?: boolean;
   shortcutLabel?: string;
   onSelectAttempt: (attempt: ExamAttempt) => void;
-  onNavigate: (view: 'dashboard' | 'upload' | 'review' | 'practice' | 'flashcards' | 'analytics') => void;
+  onNavigate: (
+    view: 'dashboard' | 'upload' | 'review' | 'practice' | 'flashcards' | 'analytics' | 'methodology' | 'showcase',
+  ) => void;
   onOpenSettings: () => void;
 }
 
@@ -85,6 +89,8 @@ export function CommandPalette({
       : []),
     { id: 'nav-flashcards', label: 'Open Spaced Repetition Flashcards', icon: <IconLayers size={16} />, action: () => { onNavigate('flashcards'); onClose(); } },
     { id: 'nav-analytics', label: 'View Learning Analytics', icon: <IconBarChart size={16} />, action: () => { onNavigate('analytics'); onClose(); } },
+    { id: 'nav-methodology', label: 'Learning Methodology & Verification', icon: <IconShield size={16} />, action: () => { onNavigate('methodology'); onClose(); } },
+    { id: 'nav-showcase', label: 'Before & After Redesign Showcase', icon: <IconSparkles size={16} />, action: () => { onNavigate('showcase'); onClose(); } },
     { id: 'nav-settings', label: 'Open Settings & Engine Status', icon: <IconSettings size={16} />, action: () => { onOpenSettings(); onClose(); } },
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
 

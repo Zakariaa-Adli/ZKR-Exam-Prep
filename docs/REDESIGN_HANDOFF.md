@@ -21,10 +21,19 @@
 
 ---
 
-## 3. Quality Assurance Results
-Executed after final edits:
+## 3. New Pages & Visual Assets Added
+- **Learning Methodology (`components/MethodologyView.tsx`, `?view=methodology`):** Explains the 4-stage offline extraction pipeline, 7 answer statuses and scoring integrity, SM-2 spaced repetition grading, and keyboard-first shortcuts. Features a bespoke editorial illustration at `public/images/methodology-alpine.jpg`.
+- **Before & After Showcase (`components/ShowcaseView.tsx`, `?view=showcase`):** Interactive slider and side-by-side comparison across 4 authentic views (`Landing · Dark`, `Landing · Light`, `Document Upload`, `Mobile · 390px`), backed by real screenshots in `public/showcase/`:
+  - Before: `before-dashboard-dark.png`, `before-dashboard-light.png`, `before-upload.png`, `before-mobile.png`
+  - After: `after-dashboard-dark.png`, `after-dashboard-light.png`, `after-upload.png`, `after-mobile.png`
+- **Navigation Integration:** Accessible from `LandingHero`, the persistent editorial footer, and the `Ctrl+K` / `⌘K` Command Palette (`components/CommandPalette.tsx`).
+
+---
+
+## 4. Quality Assurance Results
+Executed after final code edits:
 - `npm test` (`vitest run`): **19 test files, 166 tests passed, 0 failed**.
 - `npx tsc --noEmit`: **0 errors**.
 - `npm run lint`: **0 ESLint warnings, 0 errors**.
 - `npm run build`: **Succeeded** (10/10 static pages, 6 dynamic API routes).
-- **Visual QA (`http://localhost:3000`):** Verified Desktop Dark & Light (`1280×800`), Upload, Flashcards, Analytics, Command Palette (`Ctrl+K`), Settings Modal, and Mobile (`390×844`, `360×780`).
+- **Visual QA (`http://localhost:3000`):** Verified Desktop Dark & Light (`1280×800`), Methodology (`?view=methodology`), Showcase (`?view=showcase` interactive slider + side-by-side), Upload, Flashcards, Analytics, Command Palette (`Ctrl+K`), Settings Modal, and Mobile (`390×844`, `360×780`) with zero console errors or horizontal page overflow.

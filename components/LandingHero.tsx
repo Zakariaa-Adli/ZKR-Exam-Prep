@@ -10,6 +10,8 @@ import {
 interface LandingHeroProps {
   onUploadClick: () => void;
   onFlashcardsClick: () => void;
+  onMethodologyClick: () => void;
+  onShowcaseClick: () => void;
   flashcardCount: number;
   offlineReady: boolean;
 }
@@ -44,6 +46,8 @@ const VERIFICATION_LEVELS = [
 export function LandingHero({
   onUploadClick,
   onFlashcardsClick,
+  onMethodologyClick,
+  onShowcaseClick,
   flashcardCount,
   offlineReady,
 }: LandingHeroProps) {
@@ -80,6 +84,15 @@ export function LandingHero({
             >
               <IconLayers size={16} />
               Spaced Repetition {flashcardCount > 0 ? `(${flashcardCount})` : ''}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center', fontSize: '13px' }}>
+            <button type="button" className="btn ghost sm" onClick={onMethodologyClick} style={{ paddingLeft: 0 }}>
+              How Verification Works <IconArrowRight size={13} />
+            </button>
+            <button type="button" className="btn ghost sm" onClick={onShowcaseClick}>
+              Before & After Redesign <IconArrowRight size={13} />
             </button>
           </div>
         </div>

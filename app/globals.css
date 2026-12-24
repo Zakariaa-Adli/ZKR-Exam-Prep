@@ -1349,6 +1349,173 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus, textarea:foc
 }
 
 /* ==========================================================================
+   Methodology & Before/After Showcase Views + Editorial Footer
+   ========================================================================== */
+.methodology-figure {
+  margin: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.methodology-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 6.5;
+  min-height: 200px;
+}
+
+.methodology-caption {
+  padding: 10px 16px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.methodology-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.methodology-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.methodology-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+.methodology-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.methodology-table tr:last-child td {
+  border-bottom: none;
+}
+
+.showcase-slider-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+}
+
+.showcase-slider-stage.showcase-frame--mobile,
+.showcase-static-frame.showcase-frame--mobile {
+  aspect-ratio: 9 / 14;
+  max-height: 540px;
+  margin: 0 auto;
+  width: min(360px, 100%);
+}
+
+.showcase-before-clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.showcase-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-warm);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.showcase-tag {
+  position: absolute;
+  top: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(9, 14, 26, 0.82);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.showcase-tag--before { left: 12px; }
+.showcase-tag--after {
+  right: 12px;
+  border-color: var(--accent-warm);
+  color: var(--accent-warm);
+}
+
+.showcase-side-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.showcase-static-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+}
+
+.showcase-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.showcase-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-footer {
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 1.5rem 28px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+
+.app-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
    Responsive Breakpoints (900px Tablet, 768px, 390px, 360px Mobile)
    ========================================================================== */
 @media (max-width: 900px) {
@@ -1365,6 +1532,13 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus, textarea:foc
 }
 
 @media (max-width: 768px) {
+  .showcase-side-grid,
+  .showcase-notes-grid {
+    grid-template-columns: 1fr;
+  }
+  .methodology-image-wrap {
+    aspect-ratio: 16 / 9;
+  }
   .top-nav {
     padding: 6px 0.85rem 0;
     height: auto;

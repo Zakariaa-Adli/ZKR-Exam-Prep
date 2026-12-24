@@ -20,9 +20,11 @@ import { ExamResultView } from './ExamResultView';
 import { FlashcardsView } from './FlashcardsView';
 import { GlobalBackdrop } from './GlobalBackdrop';
 import { LandingHero } from './LandingHero';
+import { MethodologyView } from './MethodologyView';
 import { PracticeSession } from './PracticeSession';
 import { ProcessingReport } from './ProcessingReport';
 import { QuestionReview } from './QuestionReview';
+import { ShowcaseView } from './ShowcaseView';
 import { UploadZone } from './UploadZone';
 import { AnalyticsView } from './AnalyticsView';
 import { SettingsModal } from './SettingsModal';
@@ -81,7 +83,9 @@ export type ViewTab =
   | 'practice'
   | 'results'
   | 'flashcards'
-  | 'analytics';
+  | 'analytics'
+  | 'methodology'
+  | 'showcase';
 
 const URL_VIEWS = new Set<ViewTab>([
   'dashboard',
@@ -89,6 +93,8 @@ const URL_VIEWS = new Set<ViewTab>([
   'review',
   'flashcards',
   'analytics',
+  'methodology',
+  'showcase',
 ]);
 
 export function Home() {
@@ -442,6 +448,8 @@ export function Home() {
               <LandingHero
                 onUploadClick={() => navigateTo('upload')}
                 onFlashcardsClick={() => navigateTo('flashcards')}
+                onMethodologyClick={() => navigateTo('methodology')}
+                onShowcaseClick={() => navigateTo('showcase')}
                 flashcardCount={flashcardCount}
                 offlineReady={aiStatus?.capabilities.ocr ?? true}
               />
@@ -841,7 +849,48 @@ export function Home() {
             onExit={() => navigateTo('dashboard')}
           />
         )}
+
+        {/* METHODOLOGY VIEW */}
+        {view === 'methodology' && (
+          <MethodologyView
+            onExit={() => navigateTo('dashboard')}
+            onUpload={() => navigateTo('upload')}
+            onOpenShowcase={() => navigateTo('showcase')}
+          />
+        )}
+
+        {/* BEFORE & AFTER SHOWCASE VIEW */}
+        {view === 'showcase' && (
+          <ShowcaseView
+            onExit={() => navigateTo('dashboard')}
+            onUpload={() => navigateTo('upload')}
+            onOpenMethodology={() => navigateTo('methodology')}
+          />
+        )}
       </main>
+
+      {/* Editorial Footer */}
+      {view !== 'practice' && (
+        <footer className="app-footer">
+          <span>ZKR ExamPrep · Alpine Atelier · Deterministic & Offline-First</span>
+          <div className="app-footer-links">
+            <button
+              type="button"
+              className={`btn ghost sm ${view === 'methodology' ? 'active' : ''}`}
+              onClick={() => navigateTo('methodology')}
+            >
+              Methodology & Verification
+            </button>
+            <button
+              type="button"
+              className={`btn ghost sm ${view === 'showcase' ? 'active' : ''}`}
+              onClick={() => navigateTo('showcase')}
+            >
+              Before & After Redesign
+            </button>
+          </div>
+        </footer>
+      )}
 
       {/* History Modal */}
       {isHistoryOpen && (
