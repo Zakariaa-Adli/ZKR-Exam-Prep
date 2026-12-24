@@ -17,7 +17,7 @@ Transform educational documents, worksheets, and exam papers (PDF or image) into
 - **Offline Core Architecture**:
   - PDF extraction (`unpdf`), OCR (`tesseract.js` + `@napi-rs/canvas`), parser, SM-2 flashcards, and scoring run 100% locally on your machine without requiring external credentials.
 - **Alpine Precision Design System & Brand Identity**:
-  - Grounded in the official ZKR monogram (`public/logo/ZKR-Monochrome Black.jpg`) and art-directed alpine hero (`public/hero/hero.jpg`).
+  - Official ZKR monogram (`public/logo/ZKR-Monochrome Black.jpg`, `components/ui/BrandLogo.tsx`) reused consistently across multi-size `favicon.ico`, `apple-touch-icon.png`, PWA icons (`public/icons/*`), `app/manifest.ts`, and art-directed alpine hero (`public/hero/hero.jpg`).
   - Native Dark ("Alpine Night") and Light ("Glacial Paper") themes with persistent state and accessible `:focus-visible` rings.
   - URL-synced navigation (`?view=...`) with scroll-to-top reset, platform-aware Command Palette (`Ctrl+K` / `⌘K`), and responsive mobile layout.
   - Distraction-free Exam Simulator with hotkeys, live timer, flag-for-review, and palette navigator.

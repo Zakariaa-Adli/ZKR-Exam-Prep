@@ -2,7 +2,8 @@
 
 ## 1. Brand Foundation
 Derived directly from the official brand assets:
-- **Monogram**: `public/logo/ZKR-Monochrome Black.jpg` — sharp, architectural geometric letterforms integrated via `mix-blend-mode: multiply` (light) and `invert(1) mix-blend-mode: screen` (dark).
+- **Official Brand Monogram**: `public/logo/ZKR-Monochrome Black.jpg` rendered via `components/ui/BrandLogo.tsx` using theme-adaptive blend modes (`mix-blend-mode: multiply` in light mode, `invert(1) mix-blend-mode: screen` in dark mode).
+- **Favicons & App Icons (Derived from Official Monogram)**: Multi-resolution `app/favicon.ico` (16/32/48), `app/icon.png` (512×512), `app/apple-icon.png` & `public/apple-touch-icon.png` (180×180), `public/icons/favicon-{16,32,48}.png`, `public/icons/icon-{192,512}.png`, and `app/manifest.ts`.
 - **Persistent Hero Canvas**: `public/hero/hero.jpg` — sunlit alpine granite peaks at dawn rendered as a full-viewport atmospheric backdrop (`components/GlobalBackdrop.tsx`) with three adaptive treatments:
   - **Landing (`--landing`)**: Crisp alpine ridge & alpenglow sky (`opacity: 0.52` dark / `0.42` light) behind open editorial typography.
   - **Workspace (`--workspace`)**: Softly diffused alpine horizon (`opacity: 0.22` dark / `0.18` light, `blur(2px)`) for Dashboard, Upload, Flashcards, and Analytics.

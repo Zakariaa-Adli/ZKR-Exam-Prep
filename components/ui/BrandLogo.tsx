@@ -10,9 +10,9 @@ interface BrandLogoProps {
 
 /**
  * Official ZKR monogram rendered from `public/logo/ZKR-Monochrome Black.jpg`.
- * Uses blend modes so the monochrome mark integrates cleanly on both light and dark surfaces.
+ * Uses blend modes so the exact monochrome mark integrates cleanly on both light and dark surfaces.
  */
-export function BrandLogo({ size = 32, showWordmark = true, compact = false }: BrandLogoProps) {
+export function BrandLogo({ size = 30, showWordmark = true, compact = false }: BrandLogoProps) {
   return (
     <span className="brand-lockup">
       <span

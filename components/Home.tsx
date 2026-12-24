@@ -872,7 +872,10 @@ export function Home() {
       {/* Editorial Footer */}
       {view !== 'practice' && (
         <footer className="app-footer">
-          <span>ZKR ExamPrep · Alpine Atelier · Deterministic & Offline-First</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <BrandLogo size={22} showWordmark={false} />
+            <span>ZKR ExamPrep · Alpine Atelier · Deterministic & Offline-First</span>
+          </div>
           <div className="app-footer-links">
             <button
               type="button"
