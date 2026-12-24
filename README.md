@@ -23,6 +23,18 @@ Transform educational documents, worksheets, and exam papers (PDF or image) into
   - Distraction-free Exam Simulator with hotkeys, live timer, flag-for-review, and palette navigator.
   - Flashcard Study Deck mode with SM-2 recall grading (`Again`, `Hard`, `Good`, `Easy`).
   - Learning Analytics dashboard with weak-topic diagnostics and 1-click targeted revision drills.
+  - Dedicated **Verification & Study Methodology** (`?view=methodology`) and **Before & After Redesign Showcase** (`?view=showcase`) views.
+
+---
+
+## Visual Transformation (Before & After)
+
+| View | Before (Original) | After (Alpine Atelier V2) |
+| --- | --- | --- |
+| **Landing (Dark)** | ![Before Dark](public/showcase/before-dashboard-dark.png) | ![After Dark](public/showcase/after-dashboard-dark.png) |
+| **Landing (Light)** | ![Before Light](public/showcase/before-dashboard-light.png) | ![After Light](public/showcase/after-dashboard-light.png) |
+| **Document Upload** | ![Before Upload](public/showcase/before-upload.png) | ![After Upload](public/showcase/after-upload.png) |
+| **Mobile (390px)** | ![Before Mobile](public/showcase/before-mobile.png) | ![After Mobile](public/showcase/after-mobile.png) |
 
 ---
 
